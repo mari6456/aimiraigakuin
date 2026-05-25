@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NotebookLM 活用法アーカイブ｜第2回課題まとめ</title>
+<style>
+/* NotebookLM活用法まとめ - Holographic edition */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Surfaces */
+  --bg: #f5f3ff;
+  --bg-elev: #ffffff;
+  --bg-deep: #ede9fe;
+  --paper: rgba(255, 255, 255, 0.72);
+
+  /* Ink */
+  --ink: #0f0a1f;
+  --ink-2: #2d2547;
+  --ink-3: #6b6480;
+  --line: rgba(15, 10, 31, 0.12);
+  --line-strong: #0f0a1f;
+
+  /* Holographic gradient palette */
+  --holo: linear-gradient(135deg,
+    #ff6ec4 0%,
+    #b18cff 18%,
+    #6ecbff 38%,
+    #6effc9 58%,
+    #fff36e 78%,
+    #ff8e6e 100%);
+  --holo-soft: linear-gradient(135deg,
+    #ffd6ec 0%,
+    #e2d4ff 25%,
+    #cee8ff 50%,
+    #d4ffe8 75%,
+    #fff5cc 100%);
+  --holo-deep: linear-gradient(135deg,
+    #d946ef 0%,
+    #8b5cf6 25%,
+    #06b6d4 50%,
+    #10b981 75%,
+    #f59e0b 100%);
+  --holo-chrome: linear-gradient(135deg,
+    #f0f0ff 0%,
+    #d4d4ff 25%,
+    #b8d8ff 50%,
+    #d4d4ff 75%,
+    #f0f0ff 100%);
+  --holo-pink: linear-gradient(135deg, #ff6ec4, #b18cff);
+  --holo-cyan: linear-gradient(135deg, #6ecbff, #6effc9);
+  --holo-amber: linear-gradient(135deg, #fff36e, #ff8e6e);
+  --holo-violet: linear-gradient(135deg, #b18cff, #6ecbff);
+
+  /* Primary accent (still used by some components) */
+  --blue: #6ecbff;
+  --blue-soft: #cee8ff;
+  --yellow: #fff36e;
+  --yellow-soft: #fffae8;
+  --green: #6effc9;
+  --green-soft: #d4ffe8;
+  --red: #ff6ec4;
+  --red-soft: #ffd6ec;
+  --accent: #b18cff;
+
+  --shadow-sm: 0 2px 8px rgba(177, 140, 255, 0.18);
+  --shadow-md: 0 8px 24px rgba(177, 140, 255, 0.25), 0 2px 8px rgba(110, 203, 255, 0.18);
+  --shadow-lg: 0 16px 48px rgba(217, 70, 239, 0.20), 0 6px 16px rgba(110, 203, 255, 0.20);
+  --glow-holo: 0 0 24px rgba(177, 140, 255, 0.45);
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+
+  --font-jp: "Noto Sans JP", system-ui, sans-serif;
+  --font-en: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+@keyframes holoShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes holoRotate {
+  to { --holo-angle: 360deg; transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  0%   { transform: translateX(-150%) skewX(-20deg); }
+  100% { transform: translateX(250%) skewX(-20deg); }
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 12% 0%, rgba(255,110,196,0.22), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 88% 10%, rgba(110,203,255,0.22), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 90%, rgba(110,255,201,0.18), transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 70%, rgba(255,243,110,0.18), transparent 60%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-jp);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "palt";
+  line-height: 1.7;
+}
+
+::selection { background: rgba(177, 140, 255, 0.4); color: var(--ink); }
+
+/* Utility: holographic text fill */
+.holo-text {
+  background: var(--holo);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 8s ease-in-out infinite;
+}
+
+/* Utility: holographic surface */
+.holo-surface {
+  background: var(--holo);
+  background-size: 220% 220%;
+  animation: holoShift 12s ease-in-out infinite;
+}
+
+/* ============== Top frame ============== */
+
+.site {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+  position: relative;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+  position: relative;
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 1px;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 8s ease-in-out infinite;
+  opacity: 0.7;
+}
+
+.topbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 6s ease-in-out infinite;
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--glow-holo);
+}
+.brand-mark::before {
+  content: "";
+  width: 14px; height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(255,255,255,0.8);
+}
+
+.topbar-meta { display: flex; gap: 24px; font-family: var(--font-en); }
+.topbar-meta span { display: inline-flex; gap: 6px; align-items: center; }
+.topbar-meta b { color: var(--ink); font-weight: 700; }
+
+/* ============== Hero ============== */
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 56px;
+  padding: 72px 0 64px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  align-items: start;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 1px;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 10s ease-in-out infinite;
+  opacity: 0.5;
+}
+
+.hero-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hero-diagram {
+  width: 100%;
+  height: auto;
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  display: block;
+  padding: 8px;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-en);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff;
+  margin-bottom: 28px;
+  font-weight: 700;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 6s ease-in-out infinite;
+  padding: 7px 16px;
+  border-radius: 999px;
+  box-shadow: var(--glow-holo);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.hero-eyebrow::before {
+  content: "✦";
+  font-size: 14px;
+  color: #fff;
+}
+
+.hero h1 {
+  font-size: 68px;
+  line-height: 1.05;
+  margin: 0 0 24px;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.hero h1 em {
+  font-style: normal;
+  font-feature-settings: "palt";
+  display: inline-block;
+  position: relative;
+  background: var(--holo-deep);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 8s ease-in-out infinite;
+}
+
+.hero-lead {
+  font-size: 17px;
+  color: var(--ink-2);
+  max-width: 56ch;
+  line-height: 1.85;
+  margin: 0 0 32px;
+}
+
+.hero-meta {
+  display: flex;
+  gap: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+  position: relative;
+}
+.hero-meta::before {
+  content: "";
+  position: absolute;
+  top: -1px; left: 0; width: 80px;
+  height: 1px;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 6s ease-in-out infinite;
+}
+.hero-meta b { display: block; color: var(--ink); font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-content: start;
+}
+.stat {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  padding: 26px 24px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.stat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--holo);
+  background-size: 220% 220%;
+  opacity: 0.12;
+  animation: holoShift 10s ease-in-out infinite;
+  pointer-events: none;
+}
+.stat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.6) 50%, transparent 70%);
+  transform: translateX(-150%) skewX(-20deg);
+  pointer-events: none;
+}
+.stat:hover::after { animation: shimmer 0.9s ease forwards; }
+.stat:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.stat-num {
+  font-family: var(--font-en);
+  font-size: 54px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  position: relative;
+  background: var(--holo-deep);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 8s ease-in-out infinite;
+}
+.stat-num small {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink-3);
+  font-family: var(--font-jp);
+  background: none;
+  -webkit-text-fill-color: var(--ink-3);
+}
+.stat-label {
+  font-size: 12px;
+  margin-top: 12px;
+  color: var(--ink-2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-en);
+  font-weight: 700;
+  position: relative;
+}
+
+.stat-accent .stat-num { background: var(--holo-pink); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat-sage .stat-num   { background: var(--holo-cyan); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat-slate .stat-num  { background: var(--holo-violet); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat-gold .stat-num   { background: var(--holo-amber); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ============== Section frame ============== */
+
+.section { padding: 80px 0; border-bottom: 1px solid var(--line); position: relative; }
+.section::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 1px;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 10s ease-in-out infinite;
+  opacity: 0.4;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 40px;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.section-title {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-family: var(--font-en);
+  color: #fff;
+  font-weight: 700;
+  margin: 0 0 14px;
+  display: inline-block;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 8s ease-in-out infinite;
+  padding: 5px 14px;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(177,140,255,0.35);
+}
+.section h2 {
+  font-size: 42px;
+  font-weight: 900;
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  max-width: 22ch;
+  color: var(--ink);
+}
+.section-sub {
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 44ch;
+  line-height: 1.85;
+  text-align: right;
+}
+
+/* ============== Category strip / filters ============== */
+
+.filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+  align-items: center;
+}
+.cat-pill {
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-family: var(--font-jp);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  letter-spacing: 0.02em;
+}
+.cat-pill:hover {
+  border-color: transparent;
+  background: var(--holo-soft);
+  background-size: 200% 200%;
+  animation: holoShift 6s ease-in-out infinite;
+}
+.cat-pill.active {
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 6s ease-in-out infinite;
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(177,140,255,0.4);
+}
+.cat-pill .count {
+  margin-left: 6px;
+  font-family: var(--font-en);
+  font-size: 11px;
+  color: var(--ink-3);
+  font-weight: 700;
+}
+.cat-pill.active .count { color: rgba(255,255,255,0.85); }
+
+.search-box {
+  flex: 1;
+  min-width: 240px;
+  position: relative;
+  margin-left: auto;
+}
+.search-box input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(10px);
+  padding: 10px 16px 10px 38px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-family: var(--font-jp);
+  color: var(--ink);
+  outline: none;
+  font-weight: 500;
+}
+.search-box input:focus {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px rgba(177,140,255,0.4), var(--glow-holo);
+}
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px; height: 14px;
+  border: 2px solid var(--ink-2);
+  border-radius: 50%;
+}
+.search-icon::after {
+  content: "";
+  position: absolute;
+  bottom: -5px; right: -5px;
+  width: 7px; height: 2px;
+  background: var(--ink-2);
+  transform: rotate(45deg);
+  transform-origin: left;
+}
+
+/* ============== Contributor cards ============== */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  padding: 26px 26px 24px;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--holo);
+  background-size: 220% 220%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s;
+  animation: holoShift 8s ease-in-out infinite;
+  pointer-events: none;
+}
+.card:hover::before { opacity: 0.9; }
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.card.expanded {
+  grid-column: 1 / -1;
+  cursor: default;
+  box-shadow: var(--shadow-lg);
+  transform: none;
+}
+.card.expanded::before { opacity: 0.7; }
+
+.card-num {
+  position: absolute;
+  top: 22px; right: 22px;
+  font-family: var(--font-en);
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.avatar {
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-en);
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+  background: var(--holo);
+  background-size: 220% 220%;
+  animation: holoShift 7s ease-in-out infinite;
+  color: #fff !important;
+  letter-spacing: -0.02em;
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 4px 16px rgba(177,140,255,0.35), inset 0 1px 0 rgba(255,255,255,0.5);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.card-id { flex: 1; min-width: 0; }
+.card-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.card-role {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 2px;
+  font-weight: 500;
+}
+.card-summary {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.75;
+  margin: 0;
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--holo-soft);
+  background-size: 200% 200%;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(255,255,255,0.7);
+}
+
+.card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-family: var(--font-en);
+  color: var(--ink-2);
+  letter-spacing: 0.06em;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.card-count {
+  font-weight: 800;
+  background: var(--holo);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0 4px;
+  font-size: 14px;
+  animation: holoShift 6s ease-in-out infinite;
+}
+.card-cta {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--holo-deep);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 8s ease-in-out infinite;
+}
+.card-cta::after { content: "→"; transition: transform 0.15s; color: #b18cff; -webkit-text-fill-color: currentColor; }
+.card:hover .card-cta::after { transform: translateX(4px); }
+
+/* expanded view */
+.card-expanded-body {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 40px;
+  margin-top: 10px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  animation: fadeIn 0.25s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.exp-meta { display: flex; flex-direction: column; gap: 18px; }
+.exp-meta-block {
+  border-left: 3px solid;
+  border-image: var(--holo-pink) 1;
+  padding-left: 14px;
+}
+.exp-meta-block:nth-child(2) { border-image: var(--holo-cyan) 1; }
+.exp-meta-block:nth-child(3) { border-image: var(--holo-violet) 1; }
+.exp-meta-block:nth-child(4) { border-image: var(--holo-amber) 1; }
+.exp-meta-block:nth-child(5) { border-image: var(--holo) 1; }
+.exp-meta-block h4 {
+  font-size: 11px;
+  margin: 0 0 6px;
+  color: var(--ink-3);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.exp-meta-block p {
+  font-size: 13px;
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+.cases-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.case-item {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.case-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.case-n {
+  font-family: var(--font-en);
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 6s ease-in-out infinite;
+  padding-top: 2px;
+  letter-spacing: 0.05em;
+  width: 28px; height: 24px;
+  display: grid; place-items: center;
+  border-radius: 6px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.case-body h5 {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+.case-body p {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0;
+  line-height: 1.75;
+}
+
+.close-btn {
+  position: absolute;
+  top: 18px; right: 18px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--ink);
+  transition: all 0.18s;
+  font-weight: 700;
+  z-index: 2;
+}
+.close-btn:hover {
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 4s ease-in-out infinite;
+  color: #fff;
+  border-color: transparent;
+}
+
+/* ============== Category cluster (overview) ============== */
+
+.cluster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+.cluster {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: var(--shadow-sm);
+}
+.cluster:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.cluster::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--holo);
+  background-size: 200% 600%;
+  animation: holoShift 6s ease-in-out infinite;
+}
+.cluster-icon {
+  width: 52px; height: 52px;
+  margin-bottom: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--holo);
+  background-size: 220% 220%;
+  animation: holoShift 7s ease-in-out infinite;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  font-family: var(--font-en);
+  box-shadow: 0 6px 18px rgba(177,140,255,0.35), inset 0 1px 0 rgba(255,255,255,0.4);
+}
+.cluster h3 {
+  font-size: 20px;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+  font-weight: 800;
+  color: var(--ink);
+}
+.cluster-count {
+  font-family: var(--font-en);
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.cluster-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  line-height: 1.85;
+}
+.cluster-list li {
+  position: relative;
+  padding-left: 14px;
+}
+.cluster-list li::before {
+  content: "✦";
+  position: absolute;
+  left: 0; top: 0;
+  color: #b18cff;
+  font-size: 9px;
+}
+
+/* ============== Tools section ============== */
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+.tool {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s;
+}
+.tool:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.tool-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.tool-kind {
+  font-size: 11px;
+  font-family: var(--font-en);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 7s ease-in-out infinite;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.tool-name {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 4px 0 0;
+  color: var(--ink);
+}
+.tool-desc { font-size: 13px; color: var(--ink-2); margin: 0; line-height: 1.7; }
+.tool-by {
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: auto;
+  padding-top: 12px;
+  font-family: var(--font-en);
+  letter-spacing: 0.04em;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+/* ============== Insights / Quotes ============== */
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.insight-card {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  padding: 34px 34px 28px;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s;
+  overflow: hidden;
+}
+.insight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--holo);
+  background-size: 220% 220%;
+  opacity: 0.12;
+  animation: holoShift 10s ease-in-out infinite;
+  pointer-events: none;
+}
+.insight-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+.insight-card .quote-mark {
+  font-family: "Inter", serif;
+  font-size: 84px;
+  line-height: 0.5;
+  position: absolute;
+  top: 36px; left: 24px;
+  font-weight: 900;
+  background: var(--holo-deep);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 8s ease-in-out infinite;
+  opacity: 0.85;
+}
+.insight-body {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  margin: 30px 0 18px;
+  color: var(--ink);
+  position: relative;
+}
+.insight-by {
+  font-size: 12px;
+  font-family: var(--font-en);
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  font-weight: 800;
+  position: relative;
+}
+
+/* ============== Footer ============== */
+
+.foot {
+  padding: 56px 0 72px;
+  font-size: 12px;
+  color: var(--ink-2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-weight: 500;
+}
+.foot-marks {
+  display: flex;
+  gap: 18px;
+  font-family: var(--font-en);
+  letter-spacing: 0.12em;
+  font-weight: 800;
+  background: var(--holo);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 8s ease-in-out infinite;
+}
+
+/* responsive */
+@media (max-width: 920px) {
+  .site { padding: 0 20px; }
+  .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 0; }
+  .hero h1 { font-size: 44px; }
+  .section { padding: 56px 0; }
+  .section h2 { font-size: 28px; }
+  .card-expanded-body { grid-template-columns: 1fr; gap: 20px; }
+  .insights-grid { grid-template-columns: 1fr; }
+  .section-sub { text-align: left; }
+  .studio-diagram { flex-direction: column; }
+  .studio-fan { display: none; }
+}
+
+/* ============== Studio Outputs section ============== */
+.studio-diagram {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+.studio-diagram::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--holo);
+  background-size: 220% 220%;
+  opacity: 0.06;
+  animation: holoShift 14s ease-in-out infinite;
+  pointer-events: none;
+}
+.studio-source {
+  flex-shrink: 0;
+  text-align: center;
+  position: relative;
+}
+.studio-source-label {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: var(--holo-deep);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoShift 8s ease-in-out infinite;
+}
+.studio-fan {
+  flex: 0 0 120px;
+  align-self: stretch;
+  position: relative;
+}
+.studio-fan-svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.studio-outputs-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  position: relative;
+}
+.studio-output {
+  border: 1px solid rgba(255,255,255,0.7);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: var(--radius);
+  background: var(--holo);
+  background-size: 220% 220%;
+  animation: holoShift 10s ease-in-out infinite;
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(177,140,255,0.25), inset 0 1px 0 rgba(255,255,255,0.4);
+  transition: transform 0.25s, box-shadow 0.25s;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.18);
+}
+.studio-output:nth-child(2) { background: var(--holo-pink); background-size: 220% 220%; }
+.studio-output:nth-child(3) { background: var(--holo-cyan); background-size: 220% 220%; color: var(--ink) !important; text-shadow: none; }
+.studio-output:nth-child(4) { background: var(--holo-violet); background-size: 220% 220%; }
+.studio-output:nth-child(5) { background: var(--holo-amber); background-size: 220% 220%; color: var(--ink) !important; text-shadow: none; }
+.studio-output:nth-child(6) { background: var(--holo-deep); background-size: 220% 220%; }
+.studio-output:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(177,140,255,0.35);
+}
+.studio-output-icon {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.95);
+  border: 1px solid rgba(255,255,255,0.8);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+}
+.studio-output-info { flex: 1; }
+.studio-output-en {
+  font-family: var(--font-en);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin-bottom: 2px;
+}
+.studio-output-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ============== Patterns section ============== */
+.patterns-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 20px;
+}
+.pattern-card {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.pattern-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 6s ease-in-out infinite;
+}
+.pattern-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.pattern-head { margin-bottom: 6px; padding-top: 10px; }
+.pattern-num {
+  font-family: var(--font-en);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  color: #fff;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 7s ease-in-out infinite;
+  padding: 4px 12px;
+  display: inline-block;
+  border-radius: 999px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.18);
+}
+.pattern-title {
+  font-size: 19px;
+  line-height: 1.4;
+  margin: 14px 0 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.pattern-flow {
+  width: 100%;
+  height: auto;
+  margin-bottom: 14px;
+}
+.pattern-desc {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0 0 14px;
+  line-height: 1.75;
+}
+.pattern-who {
+  font-size: 11px;
+  color: var(--ink-2);
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.pattern-who-label {
+  font-weight: 800;
+  color: #fff;
+  background: var(--holo);
+  background-size: 200% 200%;
+  animation: holoShift 7s ease-in-out infinite;
+  padding: 2px 8px;
+  margin-right: 6px;
+  border-radius: 999px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+/* ============== Limitations section ============== */
+.limit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 18px;
+}
+.limit-card {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: var(--radius-lg);
+  padding: 28px 30px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.limit-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+.limit-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.limit-tag {
+  font-family: var(--font-en);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: #fff;
+  background: var(--holo-amber);
+  background-size: 200% 200%;
+  animation: holoShift 7s ease-in-out infinite;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.limit-title {
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0 0 10px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.limit-detail {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0 0 14px;
+  line-height: 1.75;
+}
+.limit-by {
+  font-size: 11px;
+  color: var(--ink-2);
+  font-family: var(--font-en);
+  letter-spacing: 0.04em;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+
+.card .card-expanded-view { display: none; }
+.card.expanded .card-collapsed-view { display: none; }
+.card.expanded .card-expanded-view { display: block; }
+
+</style>
+</head>
+<body>
+<div class="site">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark"></div><span>NotebookLM 活用法アーカイブ</span></div>
+    <div class="topbar-meta">
+      <span><b>第2回</b> Class Submissions</span>
+      <span><b>20</b> Contributors</span>
+      <span><b>2026</b> Spring</span>
+    </div>
+  </header>
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">第2回課題 まとめサイト</div>
+      <h1>NotebookLM<br><em>22人の活用法</em>を、<br>抜け漏れなく。</h1>
+      <p class="hero-lead">受講生のチャット投稿から、NotebookLMの実際の使われ方を網羅的に整理しました。翻訳・要約から音声ガイド、ナレッジベース、専門資料の読解、スライド・インフォグラフィック生成、そして「自分の言葉でしか出せない資料」を作るための個人ライブラリ化まで。カテゴリで絞り込み、各カードを開くと一人ひとりの具体的な手順と気づきが読めます。</p>
+      <div class="hero-meta">
+        <div><b>収録範囲</b>2026/05/22 — 05/25</div>
+        <div><b>編集方針</b>原文を尊重しつつ事例単位に分解</div>
+        <div><b>更新</b><span style="font-family:var(--font-en)">v1.0</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg viewBox="0 0 480 380" class="hero-diagram" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#2d2547" opacity="0.18"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2d2547"/>
+    </marker>
+  </defs>
+  <rect width="480" height="380" fill="url(#dots)"/>
+  <g>
+    <text x="55" y="38" font-family="Inter" font-size="11" font-weight="700" fill="#2d2547" letter-spacing="2">SOURCES</text>
+    <rect x="20" y="50" width="60" height="74" fill="#ffffff" stroke="#2d2547" stroke-width="2.5"/>
+    <rect x="28" y="60" width="44" height="3" fill="#2d2547"/><rect x="28" y="70" width="36" height="3" fill="#2d2547"/>
+    <rect x="28" y="80" width="44" height="3" fill="#2d2547"/><rect x="28" y="90" width="28" height="3" fill="#2d2547"/>
+    <rect x="28" y="100" width="44" height="3" fill="#2d2547"/>
+    <text x="50" y="138" text-anchor="middle" font-family="Inter" font-size="9" font-weight="700" fill="#2d2547">PDF</text>
+
+    <rect x="20" y="160" width="60" height="60" fill="#ff6ec4" stroke="#2d2547" stroke-width="2.5"/>
+    <g transform="translate(28, 180)">
+      <rect x="0" y="6" width="3" height="8" fill="#fff"/><rect x="6" y="2" width="3" height="16" fill="#fff"/>
+      <rect x="12" y="8" width="3" height="4" fill="#fff"/><rect x="18" y="0" width="3" height="20" fill="#fff"/>
+      <rect x="24" y="5" width="3" height="10" fill="#fff"/><rect x="30" y="3" width="3" height="14" fill="#fff"/>
+      <rect x="36" y="7" width="3" height="6" fill="#fff"/><rect x="42" y="2" width="3" height="16" fill="#fff"/>
+    </g>
+    <text x="50" y="232" text-anchor="middle" font-family="Inter" font-size="9" font-weight="700" fill="#2d2547">AUDIO</text>
+
+    <rect x="20" y="254" width="60" height="60" fill="#6effc9" stroke="#2d2547" stroke-width="2.5"/>
+    <circle cx="50" cy="284" r="14" fill="none" stroke="#2d2547" stroke-width="2.5"/>
+    <line x1="36" y1="284" x2="64" y2="284" stroke="#2d2547" stroke-width="2.5"/>
+    <ellipse cx="50" cy="284" rx="7" ry="14" fill="none" stroke="#2d2547" stroke-width="2.5"/>
+    <text x="50" y="326" text-anchor="middle" font-family="Inter" font-size="9" font-weight="700" fill="#2d2547">URL</text>
+  </g>
+  <g stroke="#2d2547" stroke-width="2" fill="none">
+    <path d="M 88 87 L 178 165" marker-end="url(#arrow)"/>
+    <path d="M 88 190 L 178 190" marker-end="url(#arrow)"/>
+    <path d="M 88 284 L 178 215" marker-end="url(#arrow)"/>
+  </g>
+  <g transform="translate(180, 140)">
+    <rect x="0" y="0" width="120" height="100" fill="#b18cff" stroke="#2d2547" stroke-width="3"/>
+    <text x="60" y="32" text-anchor="middle" font-family="Inter" font-size="10" font-weight="800" fill="#fff" letter-spacing="3">NOTEBOOK</text>
+    <text x="60" y="62" text-anchor="middle" font-family="Inter" font-size="26" font-weight="900" fill="#fff" letter-spacing="2">LM</text>
+    <circle cx="60" cy="82" r="9" fill="#fff36e" stroke="#2d2547" stroke-width="2"/>
+    <text x="60" y="86" text-anchor="middle" font-family="Inter" font-size="11" font-weight="900" fill="#2d2547">AI</text>
+  </g>
+  <g stroke="#2d2547" stroke-width="2" fill="none">
+    <path d="M 302 165 L 392 95" marker-end="url(#arrow)"/>
+    <path d="M 302 190 L 392 190" marker-end="url(#arrow)"/>
+    <path d="M 302 215 L 392 285" marker-end="url(#arrow)"/>
+  </g>
+  <g>
+    <text x="427" y="38" text-anchor="middle" font-family="Inter" font-size="11" font-weight="700" fill="#2d2547" letter-spacing="2">OUTPUTS</text>
+    <rect x="396" y="50" width="64" height="60" fill="#fff36e" stroke="#2d2547" stroke-width="2.5"/>
+    <rect x="404" y="60" width="48" height="32" fill="#fff" stroke="#2d2547" stroke-width="1.5"/>
+    <rect x="408" y="64" width="18" height="3" fill="#2d2547"/><rect x="408" y="72" width="32" height="2" fill="#2d2547"/>
+    <rect x="408" y="78" width="28" height="2" fill="#2d2547"/><rect x="408" y="84" width="24" height="2" fill="#2d2547"/>
+    <text x="428" y="122" text-anchor="middle" font-family="Inter" font-size="9" font-weight="700" fill="#2d2547">SLIDES</text>
+
+    <rect x="396" y="160" width="64" height="60" fill="#ffffff" stroke="#2d2547" stroke-width="2.5"/>
+    <circle cx="428" cy="190" r="6" fill="#ff6ec4" stroke="#2d2547" stroke-width="1.5"/>
+    <circle cx="408" cy="175" r="3.5" fill="#b18cff"/><circle cx="448" cy="175" r="3.5" fill="#6effc9"/>
+    <circle cx="408" cy="205" r="3.5" fill="#fff36e"/><circle cx="448" cy="205" r="3.5" fill="#2d2547"/>
+    <line x1="422" y1="186" x2="412" y2="178" stroke="#2d2547" stroke-width="1.5"/>
+    <line x1="434" y1="186" x2="444" y2="178" stroke="#2d2547" stroke-width="1.5"/>
+    <line x1="422" y1="194" x2="412" y2="202" stroke="#2d2547" stroke-width="1.5"/>
+    <line x1="434" y1="194" x2="444" y2="202" stroke="#2d2547" stroke-width="1.5"/>
+    <text x="428" y="232" text-anchor="middle" font-family="Inter" font-size="9" font-weight="700" fill="#2d2547">MINDMAP</text>
+
+    <rect x="396" y="254" width="64" height="60" fill="#ff6ec4" stroke="#2d2547" stroke-width="2.5"/>
+    <circle cx="416" cy="284" r="10" fill="#fff" stroke="#2d2547" stroke-width="2"/>
+    <polygon points="413,279 413,289 422,284" fill="#2d2547"/>
+    <path d="M 432 278 Q 442 284 432 290" stroke="#fff" stroke-width="2" fill="none"/>
+    <path d="M 437 273 Q 450 284 437 295" stroke="#fff" stroke-width="2" fill="none"/>
+    <text x="428" y="326" text-anchor="middle" font-family="Inter" font-size="9" font-weight="700" fill="#2d2547">AUDIO</text>
+  </g>
+  <circle cx="338" cy="40" r="12" fill="#fff36e" stroke="#2d2547" stroke-width="2"/>
+  <rect x="150" y="345" width="20" height="20" fill="#ff6ec4" stroke="#2d2547" stroke-width="2"/>
+  <polygon points="350,355 365,370 335,370" fill="#6effc9" stroke="#2d2547" stroke-width="2"/>
+</svg>
+      <div class="hero-stats">
+        <div class="stat stat-accent"><div class="stat-num">20<small>名</small></div><div class="stat-label">投稿者</div></div>
+        <div class="stat stat-sage"><div class="stat-num">63<small>件</small></div><div class="stat-label">活用事例</div></div>
+        <div class="stat stat-slate"><div class="stat-num">7<small>分野</small></div><div class="stat-label">カテゴリ</div></div>
+        <div class="stat stat-gold"><div class="stat-num">56<small>個</small></div><div class="stat-label">活用タグ</div></div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="categories">
+    <div class="section-head">
+      <div><div class="section-title">01 — Categories</div><h2>分野別ハイライト</h2></div>
+      <p class="section-sub">受講生の活用法を7分野に整理。各カードをクリックすると、その分野に該当する投稿者カードへスクロールします。</p>
+    </div>
+    <div class="cluster-grid">
+      <div class="cluster" data-cat="learning" style="--cluster-color:#b18cff;--cluster-tint:#f8e9dd">
+        <div class="cluster-icon"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="6" width="24" height="18" fill="#fff" stroke="currentColor" stroke-width="2.5"/><line x1="2" y1="11" x2="26" y2="11" stroke="currentColor" stroke-width="2.5"/><line x1="14" y1="11" x2="14" y2="24" stroke="currentColor" stroke-width="2.5"/><circle cx="14" cy="5" r="3" fill="currentColor"/></svg></div>
+        <h3>学習・資格</h3>
+        <div class="cluster-count">7 contributors · 24 cases</div>
+        <ul class="cluster-list"><li>業務マニュアル・フロー・OJT内容のナレッジ化 <span style="color:var(--ink-3);font-size:11px">— 受講生B</span></li><li>診療報酬の点数表・疑義解釈資料の読解 <span style="color:var(--ink-3);font-size:11px">— 受講生C</span></li><li>学んだ知識のカテゴリ別ノートブック化 <span style="color:var(--ink-3);font-size:11px">— 受講生J</span></li><li>バイリンガル作業手順マニュアル <span style="color:var(--ink-3);font-size:11px">— 受講生K</span></li></ul>
+      </div><div class="cluster" data-cat="business" style="--cluster-color:#2d2547;--cluster-tint:#ecdfd2">
+        <div class="cluster-icon"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="4" width="22" height="6" fill="currentColor"/><rect x="3" y="13" width="14" height="6" fill="currentColor"/><rect x="3" y="22" width="18" height="3" fill="currentColor"/></svg></div>
+        <h3>業務効率化</h3>
+        <div class="cluster-count">5 contributors · 18 cases</div>
+        <ul class="cluster-list"><li>業務マニュアル・フロー・OJT内容のナレッジ化 <span style="color:var(--ink-3);font-size:11px">— 受講生B</span></li><li>打ち合わせ音声の文字起こし整理・確認 <span style="color:var(--ink-3);font-size:11px">— 受講生D</span></li><li>部品の旧→新品番一括変換 <span style="color:var(--ink-3);font-size:11px">— 受講生I</span></li><li>①顧客企業の情報整理 <span style="color:var(--ink-3);font-size:11px">— 受講生Q</span></li></ul>
+      </div><div class="cluster" data-cat="translate" style="--cluster-color:#6effc9;--cluster-tint:#dce3ed">
+        <div class="cluster-icon"><svg width="28" height="28" viewBox="0 0 28 28"><text x="2" y="14" font-family="Inter" font-size="11" font-weight="900" fill="currentColor">A</text><text x="16" y="24" font-family="Inter" font-size="11" font-weight="900" fill="currentColor">あ</text></svg></div>
+        <h3>翻訳・海外資料</h3>
+        <div class="cluster-count">5 contributors · 17 cases</div>
+        <ul class="cluster-list"><li>英語論文・記事の翻訳と要約 <span style="color:var(--ink-3);font-size:11px">— 受講生A</span></li><li>音声データの要約・翻訳 <span style="color:var(--ink-3);font-size:11px">— 受講生G</span></li><li>バイリンガル作業手順マニュアル <span style="color:var(--ink-3);font-size:11px">— 受講生K</span></li><li>海外レポートの読解 <span style="color:var(--ink-3);font-size:11px">— 受講生N</span></li></ul>
+      </div><div class="cluster" data-cat="audio" style="--cluster-color:#ff6ec4;--cluster-tint:#e3e9d2">
+        <div class="cluster-icon"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="11" width="3" height="6" fill="currentColor"/><rect x="8" y="7" width="3" height="14" fill="currentColor"/><rect x="13" y="3" width="3" height="22" fill="currentColor"/><rect x="18" y="9" width="3" height="10" fill="currentColor"/><rect x="23" y="12" width="3" height="4" fill="currentColor"/></svg></div>
+        <h3>音声活用</h3>
+        <div class="cluster-count">8 contributors · 30 cases</div>
+        <ul class="cluster-list"><li>打ち合わせ音声の文字起こし整理・確認 <span style="color:var(--ink-3);font-size:11px">— 受講生D</span></li><li>技術文献・英語論文のライブラリ化 <span style="color:var(--ink-3);font-size:11px">— 受講生E</span></li><li>音声データの要約・翻訳 <span style="color:var(--ink-3);font-size:11px">— 受講生G</span></li><li>①YouTube動画のまとめ <span style="color:var(--ink-3);font-size:11px">— 受講生L</span></li></ul>
+      </div><div class="cluster" data-cat="visual" style="--cluster-color:#fff36e;--cluster-tint:#f3e2c9">
+        <div class="cluster-icon"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="9" cy="9" r="5" fill="currentColor"/><rect x="16" y="4" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"/><polygon points="14,26 4,17 24,17" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></div>
+        <h3>資料・ビジュアル化</h3>
+        <div class="cluster-count">9 contributors · 27 cases</div>
+        <ul class="cluster-list"><li>技術文献・英語論文のライブラリ化 <span style="color:var(--ink-3);font-size:11px">— 受講生E</span></li><li>自身の過去コンテンツの専用ノートブック化 <span style="color:var(--ink-3);font-size:11px">— 受講生F</span></li><li>音声データの要約・翻訳 <span style="color:var(--ink-3);font-size:11px">— 受講生G</span></li><li>手書きの数式・文字の読み取り <span style="color:var(--ink-3);font-size:11px">— 受講生H</span></li></ul>
+      </div><div class="cluster" data-cat="knowledge" style="--cluster-color:#b18cff;--cluster-tint:#dee3d6">
+        <div class="cluster-icon"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="4" fill="currentColor"/><circle cx="5" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="5" cy="23" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="23" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="7" y1="7" x2="11" y2="11" stroke="currentColor" stroke-width="2"/><line x1="21" y1="7" x2="17" y2="11" stroke="currentColor" stroke-width="2"/><line x1="7" y1="21" x2="11" y2="17" stroke="currentColor" stroke-width="2"/><line x1="21" y1="21" x2="17" y2="17" stroke="currentColor" stroke-width="2"/></svg></div>
+        <h3>ナレッジ・壁打ち</h3>
+        <div class="cluster-count">5 contributors · 19 cases</div>
+        <ul class="cluster-list"><li>英語論文・記事の翻訳と要約 <span style="color:var(--ink-3);font-size:11px">— 受講生A</span></li><li>業務マニュアル・フロー・OJT内容のナレッジ化 <span style="color:var(--ink-3);font-size:11px">— 受講生B</span></li><li>技術文献・英語論文のライブラリ化 <span style="color:var(--ink-3);font-size:11px">— 受講生E</span></li><li>自身の過去コンテンツの専用ノートブック化 <span style="color:var(--ink-3);font-size:11px">— 受講生F</span></li></ul>
+      </div><div class="cluster" data-cat="doc" style="--cluster-color:#6effc9;--cluster-tint:#e8ddd3">
+        <div class="cluster-icon"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M 5 3 L 19 3 L 24 8 L 24 25 L 5 25 Z" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M 19 3 L 19 8 L 24 8" fill="none" stroke="currentColor" stroke-width="2.5"/><line x1="9" y1="13" x2="20" y2="13" stroke="currentColor" stroke-width="2"/><line x1="9" y1="17" x2="20" y2="17" stroke="currentColor" stroke-width="2"/><line x1="9" y1="21" x2="16" y2="21" stroke="currentColor" stroke-width="2"/></svg></div>
+        <h3>公的・専門資料</h3>
+        <div class="cluster-count">4 contributors · 15 cases</div>
+        <ul class="cluster-list"><li>英語論文・記事の翻訳と要約 <span style="color:var(--ink-3);font-size:11px">— 受講生A</span></li><li>診療報酬の点数表・疑義解釈資料の読解 <span style="color:var(--ink-3);font-size:11px">— 受講生C</span></li><li>打ち合わせ音声の文字起こし整理・確認 <span style="color:var(--ink-3);font-size:11px">— 受講生D</span></li><li>技術文献・英語論文のライブラリ化 <span style="color:var(--ink-3);font-size:11px">— 受講生E</span></li></ul>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="directory">
+    <div class="section-head">
+      <div><div class="section-title">03 — Contributors</div><h2>投稿者ディレクトリ</h2></div>
+      <p class="section-sub">カードをクリックすると展開して全事例が読めます。カテゴリでの絞り込みとキーワード検索が可能です。</p>
+    </div>
+    <div class="filterbar">
+      <button class="cat-pill active" data-filter="all">すべて<span class="count">20</span></button><button class="cat-pill" data-filter="learning">学習・資格<span class="count">7</span></button><button class="cat-pill" data-filter="business">業務効率化<span class="count">6</span></button><button class="cat-pill" data-filter="translate">翻訳・海外資料<span class="count">5</span></button><button class="cat-pill" data-filter="audio">音声活用<span class="count">8</span></button><button class="cat-pill" data-filter="visual">資料・ビジュアル化<span class="count">9</span></button><button class="cat-pill" data-filter="knowledge">ナレッジ・壁打ち<span class="count">5</span></button><button class="cat-pill" data-filter="doc">公的・専門資料<span class="count">4</span></button>
+      <div class="search-box"><div class="search-icon"></div><input type="text" id="search" placeholder="キーワードで検索（例：音声、英語、資格、議事録）"/></div>
+    </div>
+    <div class="cards" id="cards"><div class="card" data-cats="translate knowledge doc" data-search="受講生a 実務利用（使用開始3ヶ月） 英語論文・公的機関の報告書を翻訳要約。提案書作成では関連資料をソースに入れて壁打ち。 翻訳 公的資料 提案書 壁打ち 英語論文・記事の翻訳と要約海外の一次情報をnotebooklmで日本語化し要点を抽出。 公的機関の報告書をインフォグラフィック化国や公的機関の長文レポートの要点を視覚的に整理。 提案書の壁打ち関連するものを何でもソースに入れて、提案内容のブラッシュアップに活用。" data-screen-label="Contributor 受講生A">
+      <div class="card-num">01 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#b18cff;color:#ffffff">A</div>
+        <div class="card-id"><h3 class="card-name">受講生A</h3><div class="card-role">実務利用（使用開始3ヶ月）</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">英語論文・公的機関の報告書を翻訳要約。提案書作成では関連資料をソースに入れて壁打ち。</p>
+        <div class="card-tags"><span class="tag">翻訳</span><span class="tag">公的資料</span><span class="tag">提案書</span><span class="tag">壁打ち</span></div>
+        <div class="card-foot"><span><span class="card-count">3</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">英語論文・公的機関の報告書を翻訳要約。提案書作成では関連資料をソースに入れて壁打ち。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">翻訳</span><span class="tag">公的資料</span><span class="tag">提案書</span><span class="tag">壁打ち</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/22</p></div>
+            <div class="exp-meta-block"><h4>引用</h4><p>「初めてNotebookLMを使った時にこんなにいいものがあるなんてと感激しました。」</p></div>
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">3</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>英語論文・記事の翻訳と要約</h5><p>海外の一次情報をNotebookLMで日本語化し要点を抽出。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>公的機関の報告書をインフォグラフィック化</h5><p>国や公的機関の長文レポートの要点を視覚的に整理。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>提案書の壁打ち</h5><p>関連するものを何でもソースに入れて、提案内容のブラッシュアップに活用。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="learning business knowledge" data-search="受講生b 業務ナレッジ整理担当 現在はgptsで業務マニュアル・ojt内容・現場フローを構造化。notebooklmの「資料のみ参照」という特性に注目。 ナレッジ管理 文字起こし gpts比較 教育 業務マニュアル・フロー・ojt内容のナレッジ化業務マニュアル、業務フロー、現場ojt内容、協力会社向け座学内容、実務説明の文字起こしをgptsへ読み込ませ、ナレッジベース兼仕様書として活用。 iphone標準録音アプリで文字起こし特別なツールを使わず、日常端末だけで完結するナレッジ化フロー。 文字起こし整理専用gptsを別途用意要点整理・決定事項抽出・構造化・ナレッジ化を分離した二段階処理。プロンプトもgptとの壁打ちで継続改善。 ai講習の自己学習ナレッジ復習・理解整理用に内容を構造化。個人学習用途として外部共有はせず管理。 notebooklmとの比較検討違い・検索精度・資料横断性・教育用途・ナレッジ整理性能を観点に、教育データベースとしての可能性を模索中。" data-screen-label="Contributor 受講生B">
+      <div class="card-num">02 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#ff6ec4;color:#ffffff">B</div>
+        <div class="card-id"><h3 class="card-name">受講生B</h3><div class="card-role">業務ナレッジ整理担当</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">現在はGPTsで業務マニュアル・OJT内容・現場フローを構造化。NotebookLMの「資料のみ参照」という特性に注目。</p>
+        <div class="card-tags"><span class="tag">ナレッジ管理</span><span class="tag">文字起こし</span><span class="tag">GPTs比較</span><span class="tag">教育</span></div>
+        <div class="card-foot"><span><span class="card-count">5</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">現在はGPTsで業務マニュアル・OJT内容・現場フローを構造化。NotebookLMの「資料のみ参照」という特性に注目。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">ナレッジ管理</span><span class="tag">文字起こし</span><span class="tag">GPTs比較</span><span class="tag">教育</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            
+            <div class="exp-meta-block"><h4>気づき</h4><p>GPTsのWeb検索OFF運用とNotebookLMの「入力資料のみ参照」は近い使い方ができるのでは？</p></div>
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">5</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>業務マニュアル・フロー・OJT内容のナレッジ化</h5><p>業務マニュアル、業務フロー、現場OJT内容、協力会社向け座学内容、実務説明の文字起こしをGPTsへ読み込ませ、ナレッジベース兼仕様書として活用。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>iPhone標準録音アプリで文字起こし</h5><p>特別なツールを使わず、日常端末だけで完結するナレッジ化フロー。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>文字起こし整理専用GPTsを別途用意</h5><p>要点整理・決定事項抽出・構造化・ナレッジ化を分離した二段階処理。プロンプトもGPTとの壁打ちで継続改善。</p></div></div><div class="case-item"><div class="case-n">04</div><div class="case-body"><h5>AI講習の自己学習ナレッジ</h5><p>復習・理解整理用に内容を構造化。個人学習用途として外部共有はせず管理。</p></div></div><div class="case-item"><div class="case-n">05</div><div class="case-body"><h5>NotebookLMとの比較検討</h5><p>違い・検索精度・資料横断性・教育用途・ナレッジ整理性能を観点に、教育データベースとしての可能性を模索中。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="learning doc" data-search="受講生c 医療・診療報酬実務 診療報酬の点数表・疑義解釈資料を読み込み、改定背景や算定要件の注意点まで理解する基盤として活用。 専門資料 学習 faq 診療報酬の点数表・疑義解釈資料の読解年々複雑化する診療報酬について、単に点数を確認するだけでなく、改定背景や算定要件の注意点まで踏み込んだ理解を支援。 想定質問の自動生成ai側から想定される質問を提示してもらい、学習・確認に活用。" data-screen-label="Contributor 受講生C">
+      <div class="card-num">03 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#6effc9;color:#2d2547">C</div>
+        <div class="card-id"><h3 class="card-name">受講生C</h3><div class="card-role">医療・診療報酬実務</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">診療報酬の点数表・疑義解釈資料を読み込み、改定背景や算定要件の注意点まで理解する基盤として活用。</p>
+        <div class="card-tags"><span class="tag">専門資料</span><span class="tag">学習</span><span class="tag">FAQ</span></div>
+        <div class="card-foot"><span><span class="card-count">2</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">診療報酬の点数表・疑義解釈資料を読み込み、改定背景や算定要件の注意点まで理解する基盤として活用。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">専門資料</span><span class="tag">学習</span><span class="tag">FAQ</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            <div class="exp-meta-block"><h4>引用</h4><p>「知識の蓄積と活用基盤としは最適なAIだと感じています。」</p></div>
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">2</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>診療報酬の点数表・疑義解釈資料の読解</h5><p>年々複雑化する診療報酬について、単に点数を確認するだけでなく、改定背景や算定要件の注意点まで踏み込んだ理解を支援。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>想定質問の自動生成</h5><p>AI側から想定される質問を提示してもらい、学習・確認に活用。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="business audio doc" data-search="受講生d 実務利用 打ち合わせ音声の整理、補助金公募要領の読解、技術資料の論点洗い出し。音声解説でディベート形式の議論を聞き、新たな視点を獲得。 議事録 公募要領 音声解説 ツール拡張 打ち合わせ音声の文字起こし整理・確認音声データから議事の整理や内容確認を行う。 補助金公募要領など公式書類の確認複雑化する公募要領を読み解く実務支援。 技術資料の整理・論点洗い出し複雑な内容の資料を整理し論点を可視化。 音声解説で議論形式の論点深掘り焦点を当てる論点を具体的に指示することで、文字より理解しやすく、単なる整理を超えた新たな視点を得られる。" data-screen-label="Contributor 受講生D">
+      <div class="card-num">04 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#fff36e;color:#2d2547">D</div>
+        <div class="card-id"><h3 class="card-name">受講生D</h3><div class="card-role">実務利用</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">打ち合わせ音声の整理、補助金公募要領の読解、技術資料の論点洗い出し。音声解説でディベート形式の議論を聞き、新たな視点を獲得。</p>
+        <div class="card-tags"><span class="tag">議事録</span><span class="tag">公募要領</span><span class="tag">音声解説</span><span class="tag">ツール拡張</span></div>
+        <div class="card-foot"><span><span class="card-count">4</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">打ち合わせ音声の整理、補助金公募要領の読解、技術資料の論点洗い出し。音声解説でディベート形式の議論を聞き、新たな視点を獲得。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">議事録</span><span class="tag">公募要領</span><span class="tag">音声解説</span><span class="tag">ツール拡張</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            
+            
+            <div class="exp-meta-block"><h4>使用ツール</h4><p>Chrome拡張「Enhancer 4 Google」でノートブックをフォルダ整理可能（自己責任）</p></div>
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">4</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>打ち合わせ音声の文字起こし整理・確認</h5><p>音声データから議事の整理や内容確認を行う。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>補助金公募要領など公式書類の確認</h5><p>複雑化する公募要領を読み解く実務支援。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>技術資料の整理・論点洗い出し</h5><p>複雑な内容の資料を整理し論点を可視化。</p></div></div><div class="case-item"><div class="case-n">04</div><div class="case-body"><h5>音声解説で議論形式の論点深掘り</h5><p>焦点を当てる論点を具体的に指示することで、文字より理解しやすく、単なる整理を超えた新たな視点を得られる。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="audio visual knowledge doc" data-search="受講生e 営業職 「図書館の書棚」「秘書」「コーチ」、脳の外部ハードディスクとして位置づけ。業務の質が飛躍的に向上。 ライブラリ 技術文献 音声ガイド インフォグラフィック 技術文献・英語論文のライブラリ化まとめて投入し、概要やポイントを壁打ちで情報収集。 社内資料を起点とした問合せ準備顧客プレゼンや勉強会の資料からストックし、社内r&amp;dへ問い合わせる前に本質を捉えた投げかけが可能に。 外部セミナーの資料・音声を格納pdfや音声を入れて議事録化や後日の情報ピックアップに活用。 ハルシネーション抑制目的のチャット利用入力済みソースの中だけから回答が返るためリスクが低い。 音声ガイド機能：難解な文献のオーディオブック化ウォーキング中などに流して大枠をつかむ。 インフォグラフィック機能ネット記事や論文を移動中に入れ、スマホ縦画面で要点把握。複雑な製品説明を1枚に表しプレゼンの参考に。" data-screen-label="Contributor 受講生E">
+      <div class="card-num">05 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#2d2547;color:#ffffff">E</div>
+        <div class="card-id"><h3 class="card-name">受講生E</h3><div class="card-role">営業職</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">「図書館の書棚」「秘書」「コーチ」、脳の外部ハードディスクとして位置づけ。業務の質が飛躍的に向上。</p>
+        <div class="card-tags"><span class="tag">ライブラリ</span><span class="tag">技術文献</span><span class="tag">音声ガイド</span><span class="tag">インフォグラフィック</span></div>
+        <div class="card-foot"><span><span class="card-count">6</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">「図書館の書棚」「秘書」「コーチ」、脳の外部ハードディスクとして位置づけ。業務の質が飛躍的に向上。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">ライブラリ</span><span class="tag">技術文献</span><span class="tag">音声ガイド</span><span class="tag">インフォグラフィック</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            <div class="exp-meta-block"><h4>引用</h4><p>「NotebookLMは「図書館の書棚」「秘書」「コーチ」のような存在。」</p></div>
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">6</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>技術文献・英語論文のライブラリ化</h5><p>まとめて投入し、概要やポイントを壁打ちで情報収集。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>社内資料を起点とした問合せ準備</h5><p>顧客プレゼンや勉強会の資料からストックし、社内R&amp;Dへ問い合わせる前に本質を捉えた投げかけが可能に。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>外部セミナーの資料・音声を格納</h5><p>PDFや音声を入れて議事録化や後日の情報ピックアップに活用。</p></div></div><div class="case-item"><div class="case-n">04</div><div class="case-body"><h5>ハルシネーション抑制目的のチャット利用</h5><p>入力済みソースの中だけから回答が返るためリスクが低い。</p></div></div><div class="case-item"><div class="case-n">05</div><div class="case-body"><h5>音声ガイド機能：難解な文献のオーディオブック化</h5><p>ウォーキング中などに流して大枠をつかむ。</p></div></div><div class="case-item"><div class="case-n">06</div><div class="case-body"><h5>インフォグラフィック機能</h5><p>ネット記事や論文を移動中に入れ、スマホ縦画面で要点把握。複雑な製品説明を1枚に表しプレゼンの参考に。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="visual knowledge" data-search="受講生f 企業研修講師 / メンタルコーチ 自分の過去コンテンツ（テキスト・スライド・音声）をカテゴリ別にノートブック化。自分らしい資料が作れる。 コンテンツdb スライド作成 トンマナ 自身の過去コンテンツの専用ノートブック化テキスト・スライド・音声をカテゴリ毎に格納。新規依頼があればそのノートブック内でコンテンツを考えてもらうので、自分が話した内容のみで「自分らしい資料」が完成。 他aiで作ったスライドの仕上げgemini/claude→pptで仕上げたスライドとテキストを入れて作成すると、修正いらずのビジュアル寄りスライドが完成。" data-screen-label="Contributor 受講生F">
+      <div class="card-num">06 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#b18cff;color:#ffffff">F</div>
+        <div class="card-id"><h3 class="card-name">受講生F</h3><div class="card-role">企業研修講師 / メンタルコーチ</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">自分の過去コンテンツ（テキスト・スライド・音声）をカテゴリ別にノートブック化。自分らしい資料が作れる。</p>
+        <div class="card-tags"><span class="tag">コンテンツDB</span><span class="tag">スライド作成</span><span class="tag">トンマナ</span></div>
+        <div class="card-foot"><span><span class="card-count">2</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">自分の過去コンテンツ（テキスト・スライド・音声）をカテゴリ別にノートブック化。自分らしい資料が作れる。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">コンテンツDB</span><span class="tag">スライド作成</span><span class="tag">トンマナ</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            
+            
+            <div class="exp-meta-block"><h4>使用ツール</h4><p>トンマナ管理のプロンプトには「BananaNL」を活用</p></div>
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">2</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>自身の過去コンテンツの専用ノートブック化</h5><p>テキスト・スライド・音声をカテゴリ毎に格納。新規依頼があればそのノートブック内でコンテンツを考えてもらうので、自分が話した内容のみで「自分らしい資料」が完成。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>他AIで作ったスライドの仕上げ</h5><p>Gemini/Claude→PPTで仕上げたスライドとテキストを入れて作成すると、修正いらずのビジュアル寄りスライドが完成。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="business" data-search="受講生f（追加投稿） 新規ユーザー 地方自治体が公開しているnotebooklmを紹介するnotebooklmを作成。事例集としてのメタ活用。 事例紹介 メタ活用 公開notebooklmを紹介するnotebooklm地方自治体の4つの事例を含むノートブックを作成。チャットで質問すると内容やurlを教えてくれる事例カタログ。 copilotでの代替検討勤め先がgoogle workspaceを解約済のため、copilotエージェントでnotebooklm相当の運用（記録・チャットボット化・動画化）を模索中。" data-screen-label="Contributor 受講生F（追加投稿）">
+      <div class="card-num">07 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#fff36e;color:#2d2547">F</div>
+        <div class="card-id"><h3 class="card-name">受講生F（追加投稿）</h3><div class="card-role">新規ユーザー</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">地方自治体が公開しているNotebookLMを紹介するNotebookLMを作成。事例集としてのメタ活用。</p>
+        <div class="card-tags"><span class="tag">事例紹介</span><span class="tag">メタ活用</span></div>
+        <div class="card-foot"><span><span class="card-count">2</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">地方自治体が公開しているNotebookLMを紹介するNotebookLMを作成。事例集としてのメタ活用。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">事例紹介</span><span class="tag">メタ活用</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">2</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>公開NotebookLMを紹介するNotebookLM</h5><p>地方自治体の4つの事例を含むノートブックを作成。チャットで質問すると内容やURLを教えてくれる事例カタログ。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>Copilotでの代替検討</h5><p>勤め先がGoogle Workspaceを解約済のため、CopilotエージェントでNotebookLM相当の運用（記録・チャットボット化・動画化）を模索中。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="translate audio visual" data-search="受講生g 海外取引業務 会社ではchatgpt主体だが、notebooklmを音声・翻訳・マニュアル代替で活用。音声解説の長さも検証。 音声 翻訳 海外打合せ マニュアル 音声データの要約・翻訳会議音声を入れて要約や翻訳に使用。 海外web打合せの事後翻訳相手の発言を後で翻訳して確認し、通訳が伝えなかった内容を補完。 装置マニュアルのチャットボット化マニュアルを入れて社内向けq&amp;aボット代わりに使用。 youtube要約urlから内容を要約。 音声解説の長さの検証日本語では1回の生成で30分以上の音声化は物理的に不可能と判明。日本語22分40秒 vs 英語37分57秒。" data-screen-label="Contributor 受講生G">
+      <div class="card-num">08 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#ff6ec4;color:#ffffff">G</div>
+        <div class="card-id"><h3 class="card-name">受講生G</h3><div class="card-role">海外取引業務</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">会社ではChatGPT主体だが、NotebookLMを音声・翻訳・マニュアル代替で活用。音声解説の長さも検証。</p>
+        <div class="card-tags"><span class="tag">音声</span><span class="tag">翻訳</span><span class="tag">海外打合せ</span><span class="tag">マニュアル</span></div>
+        <div class="card-foot"><span><span class="card-count">5</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">会社ではChatGPT主体だが、NotebookLMを音声・翻訳・マニュアル代替で活用。音声解説の長さも検証。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">音声</span><span class="tag">翻訳</span><span class="tag">海外打合せ</span><span class="tag">マニュアル</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            
+            <div class="exp-meta-block"><h4>気づき</h4><p>1回の生成で30分以上は仕様上不可能。プロンプト工夫は限界を超えられない。</p></div>
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">5</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>音声データの要約・翻訳</h5><p>会議音声を入れて要約や翻訳に使用。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>海外Web打合せの事後翻訳</h5><p>相手の発言を後で翻訳して確認し、通訳が伝えなかった内容を補完。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>装置マニュアルのチャットボット化</h5><p>マニュアルを入れて社内向けQ&amp;Aボット代わりに使用。</p></div></div><div class="case-item"><div class="case-n">04</div><div class="case-body"><h5>YouTube要約</h5><p>URLから内容を要約。</p></div></div><div class="case-item"><div class="case-n">05</div><div class="case-body"><h5>音声解説の長さの検証</h5><p>日本語では1回の生成で30分以上の音声化は物理的に不可能と判明。日本語22分40秒 vs 英語37分57秒。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="visual" data-search="受講生h 教育・解析系 手書き文字（数式含む）をnotebooklmに読み取らせて概要把握・分析。マインドマップ、インフォグラフィック、動画解説、クイズへ展開。 手書き ocr マインドマップ インフォグラフィック 手書きの数式・文字の読み取り初等物理学の手書き解答pdfを読み取り、マインドマップやインフォグラフィックを作成。 動画解説への展開読み取り結果から動画解説を生成。 クイズ作成への展開理解度確認のためのクイズも自動生成。" data-screen-label="Contributor 受講生H">
+      <div class="card-num">09 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#6effc9;color:#2d2547">H</div>
+        <div class="card-id"><h3 class="card-name">受講生H</h3><div class="card-role">教育・解析系</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">手書き文字（数式含む）をNotebookLMに読み取らせて概要把握・分析。マインドマップ、インフォグラフィック、動画解説、クイズへ展開。</p>
+        <div class="card-tags"><span class="tag">手書き</span><span class="tag">OCR</span><span class="tag">マインドマップ</span><span class="tag">インフォグラフィック</span></div>
+        <div class="card-foot"><span><span class="card-count">3</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">手書き文字（数式含む）をNotebookLMに読み取らせて概要把握・分析。マインドマップ、インフォグラフィック、動画解説、クイズへ展開。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">手書き</span><span class="tag">OCR</span><span class="tag">マインドマップ</span><span class="tag">インフォグラフィック</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            <div class="exp-meta-block"><h4>引用</h4><p>「手書きの数式もしっかり読み取ってくれる。」</p></div>
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">3</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>手書きの数式・文字の読み取り</h5><p>初等物理学の手書き解答PDFを読み取り、マインドマップやインフォグラフィックを作成。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>動画解説への展開</h5><p>読み取り結果から動画解説を生成。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>クイズ作成への展開</h5><p>理解度確認のためのクイズも自動生成。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="business" data-search="受講生i 電気回路設計 電気部品の旧→新品番変換を1分で完了。ただしdata tableは候補部品を勝手に変更する課題も発見。 業務効率化 データ変換 限界事例 部品の旧→新品番一括変換新旧品番対照表（メーカーデータシート）と旧品番10個のスプレッドシートをソースに、1分程度で変換完了。 memo欄への注意点自動付与「気づいたことを【memo】列に書いて」と指示すると注意点を提示。 限界の発見：data table機能の誤動作studio機能のdata tableが候補部品を勝手に変更。指摘しても正しいtableを作れず。技術資料用途には課題あり。" data-screen-label="Contributor 受講生I">
+      <div class="card-num">10 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#fff36e;color:#2d2547">I</div>
+        <div class="card-id"><h3 class="card-name">受講生I</h3><div class="card-role">電気回路設計</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">電気部品の旧→新品番変換を1分で完了。ただしData Tableは候補部品を勝手に変更する課題も発見。</p>
+        <div class="card-tags"><span class="tag">業務効率化</span><span class="tag">データ変換</span><span class="tag">限界事例</span></div>
+        <div class="card-foot"><span><span class="card-count">3</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">電気部品の旧→新品番変換を1分で完了。ただしData Tableは候補部品を勝手に変更する課題も発見。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">業務効率化</span><span class="tag">データ変換</span><span class="tag">限界事例</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">3</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>部品の旧→新品番一括変換</h5><p>新旧品番対照表（メーカーデータシート）と旧品番10個のスプレッドシートをソースに、1分程度で変換完了。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>memo欄への注意点自動付与</h5><p>「気づいたことを【memo】列に書いて」と指示すると注意点を提示。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>限界の発見：Data Table機能の誤動作</h5><p>Studio機能のData Tableが候補部品を勝手に変更。指摘しても正しいTableを作れず。技術資料用途には課題あり。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="learning knowledge" data-search="受講生j 学習者 アートセラピー、セルコントロール、福の神ワーク、アストロロジー、ポジティブ心理学など、学んだ知識をそれぞれノートブック化し点と点を線でつなぐ。 学習 知識の統合 セルフラーニング 学んだ知識のカテゴリ別ノートブック化学習領域ごとにノートブックを分け、いろんな質問を投げて知識を統合・深化。 門外不出資料の整理外部共有不可の講座資料の整理に役立てている。 studio機能の再挑戦スライド出力が以前は不満だったが、アップデート頻度が高いと知り再度試す予定。" data-screen-label="Contributor 受講生J">
+      <div class="card-num">11 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#2d2547;color:#ffffff">J</div>
+        <div class="card-id"><h3 class="card-name">受講生J</h3><div class="card-role">学習者</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">アートセラピー、セルコントロール、福の神ワーク、アストロロジー、ポジティブ心理学など、学んだ知識をそれぞれノートブック化し点と点を線でつなぐ。</p>
+        <div class="card-tags"><span class="tag">学習</span><span class="tag">知識の統合</span><span class="tag">セルフラーニング</span></div>
+        <div class="card-foot"><span><span class="card-count">3</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">アートセラピー、セルコントロール、福の神ワーク、アストロロジー、ポジティブ心理学など、学んだ知識をそれぞれノートブック化し点と点を線でつなぐ。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">学習</span><span class="tag">知識の統合</span><span class="tag">セルフラーニング</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">3</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>学んだ知識のカテゴリ別ノートブック化</h5><p>学習領域ごとにノートブックを分け、いろんな質問を投げて知識を統合・深化。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>門外不出資料の整理</h5><p>外部共有不可の講座資料の整理に役立てている。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>Studio機能の再挑戦</h5><p>スライド出力が以前は不満だったが、アップデート頻度が高いと知り再度試す予定。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="learning translate visual" data-search="受講生k 現場マネジメント スライド機能をメインに活用。多言語マニュアルや進路ガイドなど、用途別に展開。 スライド バイリンガル 教育 バイリンガル作業手順マニュアル手書きの作業手順メモをスマホで撮影→claudeで英訳→notebooklmで日英併記スライド化。外国人スタッフが多い現場で活躍。 中学生向けの志望校ガイド知り合いの中学生のためにclaudeで志望校情報・ロードマップを作成→notebooklmでわかりやすいスライドへ。" data-screen-label="Contributor 受講生K">
+      <div class="card-num">12 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#b18cff;color:#ffffff">K</div>
+        <div class="card-id"><h3 class="card-name">受講生K</h3><div class="card-role">現場マネジメント</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">スライド機能をメインに活用。多言語マニュアルや進路ガイドなど、用途別に展開。</p>
+        <div class="card-tags"><span class="tag">スライド</span><span class="tag">バイリンガル</span><span class="tag">教育</span></div>
+        <div class="card-foot"><span><span class="card-count">2</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">スライド機能をメインに活用。多言語マニュアルや進路ガイドなど、用途別に展開。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">スライド</span><span class="tag">バイリンガル</span><span class="tag">教育</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/23</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">2</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>バイリンガル作業手順マニュアル</h5><p>手書きの作業手順メモをスマホで撮影→Claudeで英訳→NotebookLMで日英併記スライド化。外国人スタッフが多い現場で活躍。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>中学生向けの志望校ガイド</h5><p>知り合いの中学生のためにClaudeで志望校情報・ロードマップを作成→NotebookLMでわかりやすいスライドへ。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="learning audio" data-search="受講生l 個人活用ヘビーユーザー 5つの活用事例を共有。趣味・学習領域での創造的な使い方が満載。 youtube audible レシピ 資格 音声ガイド ①youtube動画のまとめ見る時間がない動画をurlで投入→レポート化→音声ガイドにして通勤時間に聴く。 ②amazon audibleの音声ガイド変換mp3化したオーディオブックをソースに入れ、長い書籍を短縮音声ガイドに。ただし長尺は後半が欠落する問題あり。 ③旅先・外食料理のレシピ作成料理写真をgeminiでレシピ化→notebooklmでインフォグラフィック図解レシピへ。「プロバンス風」など指示も可能。 ④資格対策（合格率5〜10%）過去問・解答をソースに、フラッシュカードで試験再現。解答情報を追加すると間違えた理由も解説。クイズで類似問題も生成。 ⑤音声ガイドのトーン変更「落ち着いた感じで丁寧に」「フランクなタメ口」「関西弁」「おねえ言葉」など、自分専用のオリジナル教材に。" data-screen-label="Contributor 受講生L">
+      <div class="card-num">13 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#ff6ec4;color:#ffffff">L</div>
+        <div class="card-id"><h3 class="card-name">受講生L</h3><div class="card-role">個人活用ヘビーユーザー</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">5つの活用事例を共有。趣味・学習領域での創造的な使い方が満載。</p>
+        <div class="card-tags"><span class="tag">YouTube</span><span class="tag">Audible</span><span class="tag">レシピ</span><span class="tag">資格</span><span class="tag">音声ガイド</span></div>
+        <div class="card-foot"><span><span class="card-count">5</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">5つの活用事例を共有。趣味・学習領域での創造的な使い方が満載。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">YouTube</span><span class="tag">Audible</span><span class="tag">レシピ</span><span class="tag">資格</span><span class="tag">音声ガイド</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/24</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">5</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>①YouTube動画のまとめ</h5><p>見る時間がない動画をURLで投入→レポート化→音声ガイドにして通勤時間に聴く。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>②Amazon Audibleの音声ガイド変換</h5><p>MP3化したオーディオブックをソースに入れ、長い書籍を短縮音声ガイドに。ただし長尺は後半が欠落する問題あり。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>③旅先・外食料理のレシピ作成</h5><p>料理写真をGeminiでレシピ化→NotebookLMでインフォグラフィック図解レシピへ。「プロバンス風」など指示も可能。</p></div></div><div class="case-item"><div class="case-n">04</div><div class="case-body"><h5>④資格対策（合格率5〜10%）</h5><p>過去問・解答をソースに、フラッシュカードで試験再現。解答情報を追加すると間違えた理由も解説。クイズで類似問題も生成。</p></div></div><div class="case-item"><div class="case-n">05</div><div class="case-body"><h5>⑤音声ガイドのトーン変更</h5><p>「落ち着いた感じで丁寧に」「フランクなタメ口」「関西弁」「おねえ言葉」など、自分専用のオリジナル教材に。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="visual" data-search="受講生m 税理士 研修配布資料や法改正資料の要約に活用。インフォグラフィックでの視覚化を今後の方向性として模索中。 要約 視覚化 研修資料・法改正資料の要約現状は要約程度の活用。 視覚的情報取得の検討インフォグラフィックで読解ストレスを軽減する方向性を検討中。" data-screen-label="Contributor 受講生M">
+      <div class="card-num">14 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#6effc9;color:#2d2547">M</div>
+        <div class="card-id"><h3 class="card-name">受講生M</h3><div class="card-role">税理士</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">研修配布資料や法改正資料の要約に活用。インフォグラフィックでの視覚化を今後の方向性として模索中。</p>
+        <div class="card-tags"><span class="tag">要約</span><span class="tag">視覚化</span></div>
+        <div class="card-foot"><span><span class="card-count">2</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">研修配布資料や法改正資料の要約に活用。インフォグラフィックでの視覚化を今後の方向性として模索中。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">要約</span><span class="tag">視覚化</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/24</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">2</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>研修資料・法改正資料の要約</h5><p>現状は要約程度の活用。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>視覚的情報取得の検討</h5><p>インフォグラフィックで読解ストレスを軽減する方向性を検討中。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="translate audio" data-search="受講生n シンクタンク調査 / 国際会議企画 調査業務と国際会議企画の相棒。一次情報アクセスにより情報の解像度が向上。 海外レポート 新聞記事 gemini連携 音声解説 海外レポートの読解英語原文を直接アップロードして日本語解説。gemini deep researchで関連深掘りし、テーマ別の辞書として活用。企画案との整合性チェックにも。 新聞記事の蓄積pdfをためておき、企画初期案の現状把握・ホットトピックス洗い出しに使用。生成aiの「直近情報の弱点」を補強。 音声解説で自分のレポートを論評作成したたたき台を音声解説で論評してもらい改善に。" data-screen-label="Contributor 受講生N">
+      <div class="card-num">15 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#fff36e;color:#2d2547">N</div>
+        <div class="card-id"><h3 class="card-name">受講生N</h3><div class="card-role">シンクタンク調査 / 国際会議企画</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">調査業務と国際会議企画の相棒。一次情報アクセスにより情報の解像度が向上。</p>
+        <div class="card-tags"><span class="tag">海外レポート</span><span class="tag">新聞記事</span><span class="tag">Gemini連携</span><span class="tag">音声解説</span></div>
+        <div class="card-foot"><span><span class="card-count">3</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">調査業務と国際会議企画の相棒。一次情報アクセスにより情報の解像度が向上。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">海外レポート</span><span class="tag">新聞記事</span><span class="tag">Gemini連携</span><span class="tag">音声解説</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/24</p></div>
+            <div class="exp-meta-block"><h4>引用</h4><p>「一次情報に手軽にアクセスできるようになり、情報の解像度がぐっと上がりました。」</p></div>
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">3</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>海外レポートの読解</h5><p>英語原文を直接アップロードして日本語解説。Gemini Deep Researchで関連深掘りし、テーマ別の辞書として活用。企画案との整合性チェックにも。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>新聞記事の蓄積</h5><p>PDFをためておき、企画初期案の現状把握・ホットトピックス洗い出しに使用。生成AIの「直近情報の弱点」を補強。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>音声解説で自分のレポートを論評</h5><p>作成したたたき台を音声解説で論評してもらい改善に。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="audio visual" data-search="受講生o 学習中 「notebooklmでしか出せない出力」に集中。耳だけの学習時間にあてる。 音声解説 動画解説 マインドマップ 耳学習向けの出力活用携帯画面を見られない時間に、youtubeや記事を音声解説として出力して学習。" data-screen-label="Contributor 受講生O">
+      <div class="card-num">16 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#2d2547;color:#ffffff">O</div>
+        <div class="card-id"><h3 class="card-name">受講生O</h3><div class="card-role">学習中</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">「NotebookLMでしか出せない出力」に集中。耳だけの学習時間にあてる。</p>
+        <div class="card-tags"><span class="tag">音声解説</span><span class="tag">動画解説</span><span class="tag">マインドマップ</span></div>
+        <div class="card-foot"><span><span class="card-count">1</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">「NotebookLMでしか出せない出力」に集中。耳だけの学習時間にあてる。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">音声解説</span><span class="tag">動画解説</span><span class="tag">マインドマップ</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">2026/05/24</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">1</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>耳学習向けの出力活用</h5><p>携帯画面を見られない時間に、YouTubeや記事を音声解説として出力して学習。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="learning audio visual" data-search="受講生p 学習・チーム共有 理解→ソース化→studio出力→音声化、の三段階フロー。自己学習とメンバー共有の両面で活用。 学習 チーム共有 音声ガイド スライド ①チャットで理解→ソース化難しい用語や概念をまずチャットで自分が理解できるまでに落とし込み、その内容をソースに入れる。 ②studio機能で多形式化インフォグラフィック、スライド、フラッシュカード、クイズ、マインドマップへ展開。自己学習用とチームメンバーへの説明用で使い分け。 ③継続学習は音声ガイド化30ページ程度のスライドを4〜5部構成に分けて音声ガイド化。通勤や散歩中に繰り返し聴く。" data-screen-label="Contributor 受講生P">
+      <div class="card-num">17 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#b18cff;color:#ffffff">P</div>
+        <div class="card-id"><h3 class="card-name">受講生P</h3><div class="card-role">学習・チーム共有</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">理解→ソース化→Studio出力→音声化、の三段階フロー。自己学習とメンバー共有の両面で活用。</p>
+        <div class="card-tags"><span class="tag">学習</span><span class="tag">チーム共有</span><span class="tag">音声ガイド</span><span class="tag">スライド</span></div>
+        <div class="card-foot"><span><span class="card-count">3</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">理解→ソース化→Studio出力→音声化、の三段階フロー。自己学習とメンバー共有の両面で活用。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">学習</span><span class="tag">チーム共有</span><span class="tag">音声ガイド</span><span class="tag">スライド</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">昨日</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">3</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>①チャットで理解→ソース化</h5><p>難しい用語や概念をまずチャットで自分が理解できるまでに落とし込み、その内容をソースに入れる。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>②Studio機能で多形式化</h5><p>インフォグラフィック、スライド、フラッシュカード、クイズ、マインドマップへ展開。自己学習用とチームメンバーへの説明用で使い分け。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>③継続学習は音声ガイド化</h5><p>30ページ程度のスライドを4〜5部構成に分けて音声ガイド化。通勤や散歩中に繰り返し聴く。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="learning business translate" data-search="受講生q システムコンサルタント プロジェクト毎に変わる顧客理解、英会話学習、議事メモ整理、資格学習。実務×学習の両軸で活用。 顧客整理 英会話 議事メモ 資格 ①顧客企業の情報整理新案件参画時、企業hpやネット資料を収集してnotebooklmへ。企業概要・事業内容を初期インプットとして整理。 ②英会話学習のインプット整理英語のみのyoutubeや関連資料を英日併記で整理。 ③議事メモの全体整理過去3〜6ヶ月分の議事メモをまとめて取り込み、半期・四半期報告の質疑応答に向けた事前整理に。 ④資格取得・学習計画資格情報や学習資料を取り込み、学習計画やペース配分を整理。" data-screen-label="Contributor 受講生Q">
+      <div class="card-num">18 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#ff6ec4;color:#ffffff">Q</div>
+        <div class="card-id"><h3 class="card-name">受講生Q</h3><div class="card-role">システムコンサルタント</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">プロジェクト毎に変わる顧客理解、英会話学習、議事メモ整理、資格学習。実務×学習の両軸で活用。</p>
+        <div class="card-tags"><span class="tag">顧客整理</span><span class="tag">英会話</span><span class="tag">議事メモ</span><span class="tag">資格</span></div>
+        <div class="card-foot"><span><span class="card-count">4</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">プロジェクト毎に変わる顧客理解、英会話学習、議事メモ整理、資格学習。実務×学習の両軸で活用。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">顧客整理</span><span class="tag">英会話</span><span class="tag">議事メモ</span><span class="tag">資格</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">昨日</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">4</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>①顧客企業の情報整理</h5><p>新案件参画時、企業HPやネット資料を収集してNotebookLMへ。企業概要・事業内容を初期インプットとして整理。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>②英会話学習のインプット整理</h5><p>英語のみのYouTubeや関連資料を英日併記で整理。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>③議事メモの全体整理</h5><p>過去3〜6ヶ月分の議事メモをまとめて取り込み、半期・四半期報告の質疑応答に向けた事前整理に。</p></div></div><div class="case-item"><div class="case-n">04</div><div class="case-body"><h5>④資格取得・学習計画</h5><p>資格情報や学習資料を取り込み、学習計画やペース配分を整理。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="audio visual" data-search="受講生r 高齢者対応・経営支援 ブレストの動画化、高齢者向け可視化マニュアル、経営参謀aiのベース構築。 動画化 可視化マニュアル ai参謀 ①ブレーンストーミング結果の動画化音声録画→文字起こし→動画化。メンバー全員の総意をリアルにまとめ、関係者へのマインド共有に活用。 ②高齢者向けマニュアルの可視化複雑な作業を画面までリアルに表現したpptマニュアル化。印刷して手交。 ③ai参謀づくり経営戦術や思想家の発想をnotebooklmで収集→gemini/chatgptに読み込ませてai参謀化。判断に迷ったとき根拠込みで回答。" data-screen-label="Contributor 受講生R">
+      <div class="card-num">19 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#6effc9;color:#2d2547">R</div>
+        <div class="card-id"><h3 class="card-name">受講生R</h3><div class="card-role">高齢者対応・経営支援</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">ブレストの動画化、高齢者向け可視化マニュアル、経営参謀AIのベース構築。</p>
+        <div class="card-tags"><span class="tag">動画化</span><span class="tag">可視化マニュアル</span><span class="tag">AI参謀</span></div>
+        <div class="card-foot"><span><span class="card-count">3</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">ブレストの動画化、高齢者向け可視化マニュアル、経営参謀AIのベース構築。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">動画化</span><span class="tag">可視化マニュアル</span><span class="tag">AI参謀</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">昨日</p></div>
+            
+            
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">3</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>①ブレーンストーミング結果の動画化</h5><p>音声録画→文字起こし→動画化。メンバー全員の総意をリアルにまとめ、関係者へのマインド共有に活用。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>②高齢者向けマニュアルの可視化</h5><p>複雑な作業を画面までリアルに表現したPPTマニュアル化。印刷して手交。</p></div></div><div class="case-item"><div class="case-n">03</div><div class="case-body"><h5>③AI参謀づくり</h5><p>経営戦術や思想家の発想をNotebookLMで収集→Gemini/ChatGPTに読み込ませてAI参謀化。判断に迷ったとき根拠込みで回答。</p></div></div></div>
+        </div>
+      </div>
+    </div><div class="card" data-cats="business" data-search="受講生s 海外ニュース要約配信業務 週刊配信の海外ニュース要約原稿の品質担保。過去原稿をナレッジ化して整合性チェック。 整合性チェック ナレッジベース トンマナ 配信記事の整合性・一貫性チェック過去配信の大量wordファイルをナレッジベース化。新原稿の用語ゆらぎ、通貨・数字表記、専門用語の解説（注釈）の整合性を瞬時に照合。 ビジネス報道トーンの維持客観的な報道スタイルにブレがないかを過去データと照合。クオリティ担保と効率化を両立。" data-screen-label="Contributor 受講生S">
+      <div class="card-num">20 / 20</div>
+      <div class="card-head">
+        <div class="avatar" style="background:#fff36e;color:#2d2547">S</div>
+        <div class="card-id"><h3 class="card-name">受講生S</h3><div class="card-role">海外ニュース要約配信業務</div></div>
+      </div>
+      <div class="card-collapsed-view">
+        <p class="card-summary">週刊配信の海外ニュース要約原稿の品質担保。過去原稿をナレッジ化して整合性チェック。</p>
+        <div class="card-tags"><span class="tag">整合性チェック</span><span class="tag">ナレッジベース</span><span class="tag">トンマナ</span></div>
+        <div class="card-foot"><span><span class="card-count">2</span> 件の事例</span><span class="card-cta">詳細を読む</span></div>
+      </div>
+      <div class="card-expanded-view">
+        <button class="close-btn" aria-label="閉じる">×</button>
+        <p class="card-summary" style="font-size:15px">週刊配信の海外ニュース要約原稿の品質担保。過去原稿をナレッジ化して整合性チェック。</p>
+        <div class="card-tags" style="margin-bottom:4px"><span class="tag">整合性チェック</span><span class="tag">ナレッジベース</span><span class="tag">トンマナ</span></div>
+        <div class="card-expanded-body">
+          <div class="exp-meta">
+            <div class="exp-meta-block"><h4>投稿日</h4><p style="font-family:var(--font-en)">昨日</p></div>
+            
+            <div class="exp-meta-block"><h4>気づき</h4><p>Studio機能はまだ使いこなせていないが、皆の活用法が参考になる。</p></div>
+            
+            <div class="exp-meta-block"><h4>事例件数</h4><p style="font-family:var(--font-en);font-size:24px;font-weight:700">2</p></div>
+          </div>
+          <div class="cases-list"><div class="case-item"><div class="case-n">01</div><div class="case-body"><h5>配信記事の整合性・一貫性チェック</h5><p>過去配信の大量Wordファイルをナレッジベース化。新原稿の用語ゆらぎ、通貨・数字表記、専門用語の解説（注釈）の整合性を瞬時に照合。</p></div></div><div class="case-item"><div class="case-n">02</div><div class="case-body"><h5>ビジネス報道トーンの維持</h5><p>客観的な報道スタイルにブレがないかを過去データと照合。クオリティ担保と効率化を両立。</p></div></div></div>
+        </div>
+      </div>
+    </div></div>
+    <div id="empty-state" style="display:none;padding:60px 20px;text-align:center;color:var(--ink-3);border:1px dashed var(--line-strong);border-radius:var(--radius-lg)">該当する投稿者が見つかりませんでした。</div>
+  </section>
+  <section class="section">
+    <div class="section-head">
+      <div><div class="section-title">04 — Patterns</div><h2>共通する活用パターン</h2></div>
+      <p class="section-sub">22名の事例を横断して見えてくる、8つの再現可能なパターン。</p>
+    </div>
+    <div class="patterns-grid">
+      <div class="pattern-card" style="--pattern-color:#ff6ec4">
+        <div class="pattern-head"><div class="pattern-num">PATTERN 01</div></div>
+        <h3 class="pattern-title">音声 → 文字起こし → ナレッジ化</h3>
+        <svg viewBox="0 0 320 60" class="pattern-flow" preserveAspectRatio="xMidYMid meet"><g><rect x="10" y="14" width="90" height="32" fill="#ff6ec4" stroke="#2d2547" stroke-width="2"/><text x="55" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">音声録音</text><g transform="translate(102, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="115" y="14" width="90" height="32" fill="#ffffff" stroke="#2d2547" stroke-width="2"/><text x="160" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#2d2547">文字起こし</text><g transform="translate(207, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="220" y="14" width="90" height="32" fill="#ff6ec4" stroke="#2d2547" stroke-width="2"/><text x="265" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">構造化DB</text></g></svg>
+        <p class="pattern-desc">打ち合わせ・講義・OJTの音声を文字起こしし、整理用GPTs/NotebookLMで構造化。後から検索できる教育データベースに。</p>
+        <div class="pattern-who"><span class="pattern-who-label">主な投稿者</span> 受講生B・受講生D・受講生R・受講生Q</div>
+      </div><div class="pattern-card" style="--pattern-color:#6effc9">
+        <div class="pattern-head"><div class="pattern-num">PATTERN 02</div></div>
+        <h3 class="pattern-title">海外資料 → 日本語要約 → 一次情報アクセス</h3>
+        <svg viewBox="0 0 320 60" class="pattern-flow" preserveAspectRatio="xMidYMid meet"><g><rect x="10" y="14" width="90" height="32" fill="#6effc9" stroke="#2d2547" stroke-width="2"/><text x="55" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">英語原文</text><g transform="translate(102, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="115" y="14" width="90" height="32" fill="#ffffff" stroke="#2d2547" stroke-width="2"/><text x="160" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#2d2547">翻訳・要約</text><g transform="translate(207, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="220" y="14" width="90" height="32" fill="#6effc9" stroke="#2d2547" stroke-width="2"/><text x="265" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">論点抽出</text></g></svg>
+        <p class="pattern-desc">英語論文・海外レポート・新聞記事を直接取り込み、日本語で読み解く。二次情報依存から脱却し、情報の解像度を上げる。</p>
+        <div class="pattern-who"><span class="pattern-who-label">主な投稿者</span> 受講生A・受講生E・受講生G・受講生N・受講生Q</div>
+      </div><div class="pattern-card" style="--pattern-color:#b18cff">
+        <div class="pattern-head"><div class="pattern-num">PATTERN 03</div></div>
+        <h3 class="pattern-title">自分のコンテンツ → 専用ノートブック → 自分らしい資料</h3>
+        <svg viewBox="0 0 320 60" class="pattern-flow" preserveAspectRatio="xMidYMid meet"><g><rect x="10" y="14" width="90" height="32" fill="#b18cff" stroke="#2d2547" stroke-width="2"/><text x="55" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">過去資料投入</text><g transform="translate(102, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="115" y="14" width="90" height="32" fill="#ffffff" stroke="#2d2547" stroke-width="2"/><text x="160" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#2d2547">専用Notebook</text><g transform="translate(207, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="220" y="14" width="90" height="32" fill="#b18cff" stroke="#2d2547" stroke-width="2"/><text x="265" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">新規制作</text></g></svg>
+        <p class="pattern-desc">過去のテキスト・スライド・音声を全てカテゴリ別ノートブックに格納。新規案件はその中で考えてもらう。</p>
+        <div class="pattern-who"><span class="pattern-who-label">主な投稿者</span> 受講生T・受講生F</div>
+      </div><div class="pattern-card" style="--pattern-color:#fff36e">
+        <div class="pattern-head"><div class="pattern-num">PATTERN 04</div></div>
+        <h3 class="pattern-title">Studio出力で多形式展開</h3>
+        <svg viewBox="0 0 320 60" class="pattern-flow" preserveAspectRatio="xMidYMid meet"><g><rect x="10" y="14" width="90" height="32" fill="#fff36e" stroke="#2d2547" stroke-width="2"/><text x="55" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">1ソース</text><g transform="translate(102, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="115" y="14" width="90" height="32" fill="#ffffff" stroke="#2d2547" stroke-width="2"/><text x="160" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#2d2547">Studio生成</text><g transform="translate(207, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="220" y="14" width="90" height="32" fill="#fff36e" stroke="#2d2547" stroke-width="2"/><text x="265" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">6フォーマット</text></g></svg>
+        <p class="pattern-desc">1つのソースから、インフォグラフィック・スライド・マインドマップ・フラッシュカード・クイズ・音声ガイド・動画解説へ。</p>
+        <div class="pattern-who"><span class="pattern-who-label">主な投稿者</span> 受講生H・受講生L・受講生P・受講生R・受講生K</div>
+      </div><div class="pattern-card" style="--pattern-color:#ff6ec4">
+        <div class="pattern-head"><div class="pattern-num">PATTERN 05</div></div>
+        <h3 class="pattern-title">音声ガイドで耳学習</h3>
+        <svg viewBox="0 0 320 60" class="pattern-flow" preserveAspectRatio="xMidYMid meet"><g><rect x="10" y="14" width="90" height="32" fill="#ff6ec4" stroke="#2d2547" stroke-width="2"/><text x="55" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">文献ソース</text><g transform="translate(102, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="115" y="14" width="90" height="32" fill="#ffffff" stroke="#2d2547" stroke-width="2"/><text x="160" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#2d2547">音声ガイド化</text><g transform="translate(207, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="220" y="14" width="90" height="32" fill="#ff6ec4" stroke="#2d2547" stroke-width="2"/><text x="265" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">耳で繰返し</text></g></svg>
+        <p class="pattern-desc">難解な文献やスライドを音声化し、通勤・散歩・移動中に繰り返し聴く。トーン指定で自分専用教材にも。</p>
+        <div class="pattern-who"><span class="pattern-who-label">主な投稿者</span> 受講生E・受講生O・受講生L・受講生P</div>
+      </div><div class="pattern-card" style="--pattern-color:#6effc9">
+        <div class="pattern-head"><div class="pattern-num">PATTERN 06</div></div>
+        <h3 class="pattern-title">整合性チェック・トンマナ統一</h3>
+        <svg viewBox="0 0 320 60" class="pattern-flow" preserveAspectRatio="xMidYMid meet"><g><rect x="10" y="14" width="90" height="32" fill="#6effc9" stroke="#2d2547" stroke-width="2"/><text x="55" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">過去原稿DB</text><g transform="translate(102, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="115" y="14" width="90" height="32" fill="#ffffff" stroke="#2d2547" stroke-width="2"/><text x="160" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#2d2547">新稿と照合</text><g transform="translate(207, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="220" y="14" width="90" height="32" fill="#6effc9" stroke="#2d2547" stroke-width="2"/><text x="265" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">整合性OK</text></g></svg>
+        <p class="pattern-desc">過去原稿をナレッジベース化して新原稿と照合。用語ゆらぎ、数字表記、注釈の一貫性を瞬時に担保。</p>
+        <div class="pattern-who"><span class="pattern-who-label">主な投稿者</span> 受講生S・受講生F</div>
+      </div><div class="pattern-card" style="--pattern-color:#b18cff">
+        <div class="pattern-head"><div class="pattern-num">PATTERN 07</div></div>
+        <h3 class="pattern-title">専門資料の読解支援</h3>
+        <svg viewBox="0 0 320 60" class="pattern-flow" preserveAspectRatio="xMidYMid meet"><g><rect x="10" y="14" width="90" height="32" fill="#b18cff" stroke="#2d2547" stroke-width="2"/><text x="55" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">公的資料</text><g transform="translate(102, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="115" y="14" width="90" height="32" fill="#ffffff" stroke="#2d2547" stroke-width="2"/><text x="160" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#2d2547">AIに質問</text><g transform="translate(207, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="220" y="14" width="90" height="32" fill="#b18cff" stroke="#2d2547" stroke-width="2"/><text x="265" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">論点整理</text></g></svg>
+        <p class="pattern-desc">診療報酬、補助金公募要領、技術文献、法改正資料など、複雑化する公式書類の読解と論点整理。</p>
+        <div class="pattern-who"><span class="pattern-who-label">主な投稿者</span> 受講生C・受講生D・受講生M</div>
+      </div><div class="pattern-card" style="--pattern-color:#fff36e">
+        <div class="pattern-head"><div class="pattern-num">PATTERN 08</div></div>
+        <h3 class="pattern-title">学習・資格対策</h3>
+        <svg viewBox="0 0 320 60" class="pattern-flow" preserveAspectRatio="xMidYMid meet"><g><rect x="10" y="14" width="90" height="32" fill="#fff36e" stroke="#2d2547" stroke-width="2"/><text x="55" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">過去問投入</text><g transform="translate(102, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="115" y="14" width="90" height="32" fill="#ffffff" stroke="#2d2547" stroke-width="2"/><text x="160" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#2d2547">Card・Quiz</text><g transform="translate(207, 30)"><line x1="0" y1="0" x2="10" y2="0" stroke="#2d2547" stroke-width="2"/><polygon points="8,-4 14,0 8,4" fill="#2d2547"/></g></g><g><rect x="220" y="14" width="90" height="32" fill="#fff36e" stroke="#2d2547" stroke-width="2"/><text x="265" y="34" text-anchor="middle" font-family="Noto Sans JP, Inter" font-size="11" font-weight="700" fill="#ffffff">類似問演習</text></g></svg>
+        <p class="pattern-desc">過去問→フラッシュカード→クイズ→類似問題生成。解説のない難関資格でも独学効率が劇的に向上。</p>
+        <div class="pattern-who"><span class="pattern-who-label">主な投稿者</span> 受講生L・受講生Q・受講生J・受講生P</div>
+      </div>
+    </div>
+  </section>
+  
+  <section class="section">
+    <div class="section-head">
+      <div><div class="section-title">06 — Limitations</div><h2>使ってみてわかった制約</h2></div>
+      <p class="section-sub">メリットだけでなく、実際に踏んだ落とし穴も共有。</p>
+    </div>
+    <div class="limit-grid">
+      <div class="limit-card"><div class="limit-head"><svg width="24" height="24" viewBox="0 0 28 28"><polygon points="14,3 26,25 2,25" fill="#fff36e" stroke="#2d2547" stroke-width="2.5"/><rect x="13" y="11" width="2" height="8" fill="#2d2547"/><rect x="13" y="21" width="2" height="2" fill="#2d2547"/></svg><span class="limit-tag">CAVEAT</span></div><h3 class="limit-title">音声解説は1回で30分以上を生成できない</h3><p class="limit-detail">日本語では物理的に不可能。プロンプト工夫では限界を超えられず、日本語22分40秒に対し、英語に切り替えると37分57秒まで延長可能。</p><div class="limit-by">受講生G 検証</div></div><div class="limit-card"><div class="limit-head"><svg width="24" height="24" viewBox="0 0 28 28"><polygon points="14,3 26,25 2,25" fill="#fff36e" stroke="#2d2547" stroke-width="2.5"/><rect x="13" y="11" width="2" height="8" fill="#2d2547"/><rect x="13" y="21" width="2" height="2" fill="#2d2547"/></svg><span class="limit-tag">CAVEAT</span></div><h3 class="limit-title">長尺書籍の音声化は後半が欠落する</h3><p class="limit-detail">重要な部分は含まれるものの、後半が削られる現象。Audible書籍（6〜10時間）の音声ガイド化で発生。</p><div class="limit-by">受講生L 検証</div></div><div class="limit-card"><div class="limit-head"><svg width="24" height="24" viewBox="0 0 28 28"><polygon points="14,3 26,25 2,25" fill="#fff36e" stroke="#2d2547" stroke-width="2.5"/><rect x="13" y="11" width="2" height="8" fill="#2d2547"/><rect x="13" y="21" width="2" height="2" fill="#2d2547"/></svg><span class="limit-tag">CAVEAT</span></div><h3 class="limit-title">Studio機能のData Tableが候補を勝手に変更</h3><p class="limit-detail">電気部品の品番変換で候補を独自に変更。指摘しても正しいTableを作れず、技術資料用途では信頼性に課題。</p><div class="limit-by">受講生I 検証</div></div><div class="limit-card"><div class="limit-head"><svg width="24" height="24" viewBox="0 0 28 28"><polygon points="14,3 26,25 2,25" fill="#fff36e" stroke="#2d2547" stroke-width="2.5"/><rect x="13" y="11" width="2" height="8" fill="#2d2547"/><rect x="13" y="21" width="2" height="2" fill="#2d2547"/></svg><span class="limit-tag">CAVEAT</span></div><h3 class="limit-title">スマホアプリは機能が限られる</h3><p class="limit-detail">スマホアプリ版だと使える機能が限定的。Web版をホーム画面にブックマークして使う方法が回避策。</p><div class="limit-by">運営からのアドバイス</div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head">
+      <div><div class="section-title">07 — Voices</div><h2>印象に残った言葉</h2></div>
+      <p class="section-sub">ツールの説明では出てこない、現場の手触り。</p>
+    </div>
+    <div class="insights-grid">
+      <div class="insight-card dark"><span class="quote-mark">"</span><p class="insight-body">NotebookLMは「図書館の書棚」「秘書」「コーチ」のような存在。脳の外部ハードディスクのようなイメージで業務の質が飛躍的に向上。</p><div class="insight-by">— 受講生E</div></div><div class="insight-card"><span class="quote-mark">"</span><p class="insight-body">GPTsのWeb検索OFFとNotebookLMの「入力資料のみ参照」は、かなり近い運用ができるのではないか？</p><div class="insight-by">— 受講生B</div></div><div class="insight-card"><span class="quote-mark">"</span><p class="insight-body">一次情報に手軽にアクセスできるようになり、情報の解像度がぐっと上がりました。</p><div class="insight-by">— 受講生N</div></div><div class="insight-card dark"><span class="quote-mark">"</span><p class="insight-body">音声解説でディベート形式の議論を聞くと、単なる整理を超えた新たな視点が得られる。</p><div class="insight-by">— 受講生D</div></div>
+    </div>
+  </section>
+  <footer class="foot">
+    <div>受講生による課題提出の集約。引用は原文を尊重しつつ、可読性のため一部編集しています。</div>
+    <div class="foot-marks"><span>NotebookLM USE CASES</span><span>· v1.0 ·</span><span>2026</span></div>
+  </footer>
+</div>
+<script>
+(function(){
+  // Card expand/collapse
+  document.addEventListener('click', function(e){
+    const closeBtn = e.target.closest('.close-btn');
+    if(closeBtn){
+      e.stopPropagation();
+      const card = closeBtn.closest('.card');
+      card.classList.remove('expanded');
+      return;
+    }
+    const card = e.target.closest('.card');
+    if(card && !card.classList.contains('expanded')){
+      document.querySelectorAll('.card.expanded').forEach(x=>x.classList.remove('expanded'));
+      card.classList.add('expanded');
+    }
+  });
+
+  // Filter pills
+  let filter = 'all';
+  let query = '';
+  function applyFilters(){
+    let visible = 0;
+    document.querySelectorAll('#cards .card').forEach(card=>{
+      const cats = (card.dataset.cats||'').split(' ');
+      const search = card.dataset.search||'';
+      const matchCat = filter==='all' || cats.includes(filter);
+      const matchQ = !query || search.includes(query.toLowerCase());
+      const ok = matchCat && matchQ;
+      card.style.display = ok ? '' : 'none';
+      if(ok) visible++;
+    });
+    document.getElementById('empty-state').style.display = visible===0 ? 'block' : 'none';
+  }
+  document.querySelectorAll('.cat-pill').forEach(btn=>{
+    btn.addEventListener('click', function(){
+      filter = this.dataset.filter;
+      document.querySelectorAll('.cat-pill').forEach(b=>b.classList.toggle('active', b.dataset.filter===filter));
+      document.querySelectorAll('.card.expanded').forEach(x=>x.classList.remove('expanded'));
+      applyFilters();
+    });
+  });
+  document.getElementById('search').addEventListener('input', function(){ query = this.value; applyFilters(); });
+
+  // Category cards link to directory with filter
+  document.querySelectorAll('.cluster').forEach(c=>{
+    c.addEventListener('click', function(){
+      const cat = this.dataset.cat;
+      filter = cat;
+      document.querySelectorAll('.cat-pill').forEach(b=>b.classList.toggle('active', b.dataset.filter===cat));
+      document.querySelectorAll('.card.expanded').forEach(x=>x.classList.remove('expanded'));
+      applyFilters();
+      setTimeout(()=>{ document.getElementById('directory').scrollIntoView({behavior:'smooth',block:'start'}); }, 50);
+    });
+  });
+})();
+</script>
+</body>
+</html>
